@@ -53,12 +53,14 @@ def create_app(config: Dict = None) -> FastAPI:
         include_in_schema=False,
     )
     async def openapi_schema():
-        return get_openapi(
-            title=app.title,
-            version=app.version,
-            description=app.description,
-            routes=app.routes,
-        )
+        if app.openapi_schema is None:
+            app.openapi_schema = get_openapi(
+                title=app.title,
+                version=app.version,
+                description=app.description,
+                routes=app.routes,
+            )
+        return app.openapi_schema
 
     @app.get(
         "/api/docs",

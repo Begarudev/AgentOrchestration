@@ -32,13 +32,19 @@ class AuthMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
     def _requires_auth(self, path: str) -> bool:
+        normalized_path = self._normalize_path(path)
         return (
-            path in self.PROTECTED_DOCUMENTATION_PATHS
+            normalized_path in self.PROTECTED_DOCUMENTATION_PATHS
             or (
-                path.startswith("/api/v2")
-                and path != "/api/v2/auth/token"
+                normalized_path.startswith("/api/v2")
+                and normalized_path != "/api/v2/auth/token"
             )
         )
+
+    def _normalize_path(self, path: str) -> str:
+        if path != "/" and path.endswith("/"):
+            return path.rstrip("/")
+        return path
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):

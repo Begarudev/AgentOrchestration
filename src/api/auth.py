@@ -28,7 +28,7 @@ def _parse_scopes(raw_scopes: str) -> Set[str]:
 def bearer_token(request: Request) -> str:
     authorization = request.headers.get("Authorization", "")
     scheme, _, value = authorization.partition(" ")
-    if scheme != "Bearer" or not value.strip():
+    if scheme.lower() != "bearer" or not value.strip():
         return ""
     return value.strip()
 

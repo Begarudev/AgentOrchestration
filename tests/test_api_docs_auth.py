@@ -38,6 +38,22 @@ class TestDocumentationAuth:
 
         assert response.status_code == 401
 
+    async def test_openapi_schema_denies_trailing_slash_anonymous_client(
+        self,
+        client,
+    ):
+        response = await client.get("/api/openapi.json/")
+
+        assert response.status_code == 401
+
+    async def test_swagger_docs_denies_trailing_slash_anonymous_client(
+        self,
+        client,
+    ):
+        response = await client.get("/api/docs/")
+
+        assert response.status_code == 401
+
     async def test_openapi_schema_denies_malformed_credentials(self, client):
         response = await client.get(
             "/api/openapi.json",
@@ -93,6 +109,18 @@ class TestDocumentationAuth:
             "/api/openapi.json",
             headers=auth_headers(scopes="agents:read docs:read", role="admin"),
         )
+
+        assert response.status_code == 200
+        assert response.json()["info"]["title"] == "Agent Orchestrator API"
+
+    async def test_openapi_schema_allows_case_insensitive_bearer_scheme(
+        self,
+        client,
+    ):
+        headers = auth_headers()
+        headers["Authorization"] = "bearer valid-token"
+
+        response = await client.get("/api/openapi.json", headers=headers)
 
         assert response.status_code == 200
         assert response.json()["info"]["title"] == "Agent Orchestrator API"

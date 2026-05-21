@@ -40,17 +40,18 @@ class MetricsCollector:
 
     def snapshot(self) -> Dict:
         with self._lock:
+            histograms = {}
+            for metric, values in self._histograms.items():
+                total = sum(values)
+                histograms[metric] = {
+                    "count": len(values),
+                    "sum": total,
+                    "avg": total / len(values) if values else 0,
+                }
             return {
                 "counters": dict(self._counters),
                 "gauges": dict(self._gauges),
-                "histograms": {
-                    k: {
-                        "count": len(v),
-                        "sum": sum(v),
-                        "avg": sum(v) / len(v) if v else 0,
-                    }
-                    for k, v in self._histograms.items()
-                },
+                "histograms": histograms,
             }
 
 
